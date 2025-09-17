@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Transaction Audit Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+      .bg-card {
+        background-color: #ffffff;
+      }
+      .text-card-foreground {
+        color: #1f2937;
+      }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        const Card = ({ children, className }) => <div className={`rounded-xl border bg-card text-card-foreground shadow ${className || ""}`}>{children}</div>;
+        const CardHeader = ({ children, className }) => <div className={`flex flex-col space-y-1.5 p-6 ${className || ""}`}>{children}</div>;
+        const CardTitle = ({ children, className }) => <h3 className={`font-semibold tracking-tight text-lg ${className}`}>{children}</h3>;
+        const CardContent = ({ children, className }) => <div className={`p-6 pt-0 ${className}`}>{children}</div>;
+        const Label = ({ children, className }) => <label className={`text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 ${className}`}>{children}</label>;
+        const Button = ({ children, className }) => <button className={`inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-9 px-4 py-2 ${className}`}>{children}</button>;
+        const Badge = ({ children, className }) => <span className={`inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${className}`}>{children}</span>;
+
+        const App = () => {
+
+          const [isRotationSectionCollapsed, setIsRotationSectionCollapsed] = useState(false);
+
+          const customerData = {
+            name: 'Louis Bedard',
+            phone: '+45 28450854',
+            email: 'louis.bedard@gmail.com',
+            address: 'Skovej 7, 3050, Humlebaek, Denmark',
+          };
+
+          const orderData = {
+            orderId: '261129',
+            uuid: '863f2623-ae91-48de-a02d-00000027e7b9',
+            paymentMethod: 'ApplePay',
+            gatewayPspReference: '261129',
+            orderCreationDate: '13. Aug. 25',
+            orderFinalizationDate: '14. Aug. 25',
+            rmaPeriodDate: '31. Aug. 25',
+          };
+
+          const customerTransactions = [
+            { id: '10565768', name: 'Orders', description: 'T-shirt med logo', amount: '662', vat: '165,50', total: '827,50', refId: '0', date: '2025-08-13 23:53:29', billingPeriod: 'N/A', type: 'Normal' },
+            { id: '10565769', name: 'Orders', description: 'Jeans med logo', amount: '3.579,60', vat: '894,90', total: '4.474,50', refId: '0', date: '2025-08-13 23:53:29', billingPeriod: 'N/A', type: 'Normal' },
+            { id: '10565770', name: 'Orders', description: 'Jeans med logo', amount: '2.167,60', vat: '541,90', total: '2.709,50', refId: '0', date: '2025-08-13 23:53:29', billingPeriod: 'N/A', type: 'Normal' },
+            { id: '10565771', name: 'Payment - end user', description: '', amount: '-8.011,50', vat: '0', total: '-8.011,50', refId: '0', date: '2025-08-13 23:53:29', billingPeriod: 'N/A', type: 'Normal' },
+          ];
+
+          const shopTransactions = [
+            { id: '71836229', name: 'Orders', description: 'T-shirt med logo', amount: '662', vat: '165,50', total: '827,50', refId: '', date: '2025-08-13 23:53:29', type: 'Normal' },
+            { id: '71836230', name: '713', description: 'Commission for delivered orders', amount: '0', vat: '0', total: '0', refId: '', date: '2025-08-13 23:53:29', type: 'Normal' },
+            { id: '71836231', name: '700', description: 'Jeans med logo', amount: '3.579,60', vat: '894,90', total: '4.474,50', refId: '', date: '2025-08-13 23:53:29', type: 'Normal' },
+          ];
+          
+          const rotationTransactions = [
+            { id: '71836240', name: '700', description: 'Commission for delivered orders', amount: '0', vat: '0', total: '0', refId: '', date: '2025-08-13 23:53:29', type: 'Normal' },
+            { id: '71836241', name: '700', description: 'Jeans med logo', amount: '2.167,60', vat: '541,90', total: '2.709,50', refId: '', date: '2025-08-13 23:53:29', type: 'Normal' },
+          ];
+
+          const eventLogs = [
+            { user: 'VITKAC', partner: '', event: 'RMA created', details: 'Request ID: #494046 || #000789be-0001-002f-9457-40ed992f032e:2', timestamp: '23-08-2025 17:58:12' },
+            { user: 'SYSTEM', partner: '', event: 'Order was finalized', details: 'Finalized order', timestamp: '14-08-2025 04:06:00' },
+            { user: 'SYSTEM', partner: '', event: 'Transaction is now handled', details: 'Capture succeeded', timestamp: '14-08-2025 04:06:00' },
+            { user: 'SYSTEM', partner: '', event: 'Received callback from gateway', details: 'Received "CAPTURED" callback from gateway', timestamp: '14-08-2025 04:06:00' },
+          ];
+
+          const TransactionTable = ({ transactions, type }) => (
+            <div className="overflow-x-auto">
+              <div className="min-w-[800px] flex flex-col">
+                <div className="flex text-sm font-semibold text-gray-600 border-b py-2">
+                  <div className="flex-1">Transaction ID</div>
+                  <div className="flex-1">Name</div>
+                  <div className="flex-1">Description</div>
+                  <div className="flex-1">Amount</div>
+                  {type !== "shop" && <div className="flex-1">VAT</div>}
+                  <div className="flex-1">Total</div>
+                  <div className="flex-1">Ref ID</div>
+                  <div className="flex-1">Transaction Date</div>
+                  <div className="flex-1">Billing Period Date</div>
+                  <div className="flex-1">Transaction Type</div>
+                </div>
+                {transactions.map((tx, index) => (
+                  <div key={index} className="flex text-sm py-4 border-b last:border-b-0">
+                    <div className="flex-1">{tx.id}</div>
+                    <div className="flex-1">{tx.name}</div>
+                    <div className="flex-1">{tx.description}</div>
+                    <div className="flex-1">{tx.amount}</div>
+                    {type !== "shop" && <div className="flex-1">{tx.vat}</div>}
+                    <div className="flex-1">{tx.total}</div>
+                    <div className="flex-1">{tx.refId}</div>
+                    <div className="flex-1">{tx.date}</div>
+                    <div className="flex-1">{tx.billingPeriod}</div>
+                    <div className="flex-1">{tx.type}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+          
+          const LogTable = ({ logs }) => (
+            <div className="mt-6 overflow-x-auto">
+              <div className="min-w-[800px] flex flex-col">
+                <div className="grid grid-cols-5 text-sm font-semibold text-gray-600 border-b py-2">
+                  <div className="col-span-1">User</div>
+                  <div className="col-span-1">Partner</div>
+                  <div className="col-span-1">Event</div>
+                  <div className="col-span-1">Details</div>
+                  <div className="col-span-1">Timestamp</div>
+                </div>
+                {logs.map((log, index) => (
+                  <div key={index} className="grid grid-cols-5 text-sm py-4 border-b last:border-b-0">
+                    <div className="col-span-1">{log.user}</div>
+                    <div className="col-span-1">{log.partner}</div>
+                    <div className="col-span-1">{log.event}</div>
+                    <div className="col-span-1">{log.details}</div>
+                    <div className="col-span-1">{log.timestamp}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+
+          return (
+            <div className="bg-gray-50 min-h-screen">
+              <div className="container mx-auto p-6 space-y-6">
+                {/* Section A: Order & Customer Information */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Customer Data</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-2">
+                        <div className="flex justify-between items-center">
+                          <Label>Customer name:</Label>
+                          <div className="flex items-center space-x-1">
+                            <p className="text-gray-700">{customerData.name}</p>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-clipboard-copy text-gray-400"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 12h4"/><path d="M12 16h4"/><path d="M8 12h.01"/><path d="M8 16h.01"/></svg>
+                          </div>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <Label>Phone:</Label>
+                          <p className="text-gray-700">{customerData.phone}</p>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <Label>Email:</Label>
+                          <p className="text-gray-700">{customerData.email}</p>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <Label>Customer Address:</Label>
+                          <p className="text-gray-700 text-right">{customerData.address}</p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Order Data</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-2">
+                        <div className="flex justify-between items-center">
+                          <Label>UUID:</Label>
+                          <p className="text-gray-700">{orderData.uuid}</p>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <Label>Payment Method:</Label>
+                          <p className="text-gray-700">{orderData.paymentMethod}</p>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <Label>Order creation date:</Label>
+                          <p className="text-gray-700">{orderData.orderCreationDate}</p>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <Label>Order finalization date:</Label>
+                          <p className="text-gray-700">{orderData.orderFinalizationDate}</p>
+                        </div>
+                          <div className="flex justify-between items-center">
+                          <Label>RMA Period Date:</Label>
+                          <p className="text-gray-700">{orderData.rmaPeriodDate}</p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+
+                {/* Section B: Customer Transaction Lines */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Customer Transaction Lines</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <TransactionTable transactions={customerTransactions} />
+                  </CardContent>
+                </Card>
+
+                {/* Section C: Shop Transaction Lines */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Shop Transaction Lines</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex justify-between text-sm text-gray-600 mb-4">
+                      <p><span className="font-semibold">Shop Name:</span> VITKAC</p>
+                      <p><span className="font-semibold">Shop Address:</span> Moszcia-Parcela 29 CO rmp 1-4, 05-840, Brwinow, Poland</p>
+                    </div>
+                    <TransactionTable transactions={shopTransactions} type="shop" />
+                  </CardContent>
+                </Card>
+
+                {/* Section D: Rotation Transaction Lines */}
+                <Card>
+                  <CardHeader className="flex flex-row justify-between items-center cursor-pointer"   onClick={() => setIsRotationSectionCollapsed(!isRotationSectionCollapsed)}
+        >
+                    <div className="flex items-center space-x-2">
+                      <CardTitle>Rotation Transaction Lines</CardTitle>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-info text-gray-400"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                    </div>
+                    {isRotationSectionCollapsed ? (
+                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-chevron-down text-gray-600"><path d="m6 9 6 6 6-6"/></svg>
+                    ) : (
+                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-chevron-up text-gray-600"><path d="m18 15-6-6-6 6"/></svg>
+                    )}
+                  </CardHeader>
+                  {!isRotationSectionCollapsed && (
+                    <CardContent>
+                      <div className="flex justify-between text-sm text-gray-600 mb-4">
+                        <p><span className="font-semibold">Shop Name:</span> Miinto</p>
+                        <p><span className="font-semibold">Shop Address:</span> Prags Boulevard 49, 2300 København S, Denmark</p>
+                      </div>
+                      <TransactionTable transactions={rotationTransactions} />
+                    </CardContent>
+                  )}
+                </Card>
+
+                {/* Section E: Logs */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Event Logs</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <LogTable logs={eventLogs} />
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          );
+        };
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+</body>
+</html>
